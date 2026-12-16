@@ -10,7 +10,7 @@
 #include "io.h"
 #include "app.h"
 #include "queue.h"
-
+#include "benchmark.h"
 static int read_sort_choice(void) {
     char line[128];
     char extra[128];
@@ -71,7 +71,16 @@ int run_app(int argc, char* argv[]) {
     FILE* fp;
 
     setlocale(LC_ALL, "");
+    printf("argc = %d\n", argc);
 
+    for (int i = 0; i < argc; i++) {
+        printf("argv[%d] = [%s]\n", i, argv[i]);
+    }
+
+    if (argc == 2 && strcmp(argv[1], "-compare") == 0) {
+        compare_sorting_performance();
+        return 0;
+    }
     if (argc == 1) {
         keep_going = 1;
 
