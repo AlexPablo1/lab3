@@ -109,7 +109,7 @@ static int parse_series(const char* line, struct Queue* q) {
 
 int read_series_into_queue(struct Queue* q) {
     char line[4096];
-    int result;
+    short result;
 
     if (q == NULL) {
         return 0;
@@ -149,7 +149,7 @@ int read_series_into_queue(struct Queue* q) {
 
 int append_queue_line(FILE* fp, struct Queue* q, char* tag) {
     struct QueueNode* current;
-    int first = 1;
+    short first = 1;
 
     if (fp == NULL || q == NULL || tag == NULL) {
         return 0;
@@ -175,7 +175,7 @@ int append_queue_line(FILE* fp, struct Queue* q, char* tag) {
 int ask_repeat_until_zero(void) {
     char line[128];
     int choice;
-    int result;
+    short result;
 
     while (1) {
         printf("Записать ещё один ряд? (1 - да, 0 - выход): ");
@@ -210,8 +210,8 @@ int print_last_pair_from_file(char* filename) {
     char line[4096];
     char last_orig[4096];
     char last_sorted[4096];
-    int has_orig = 0;
-    int has_sorted = 0;
+    short has_orig = 0;
+    short has_sorted = 0;
 
     if (filename == NULL) {
         return 0;

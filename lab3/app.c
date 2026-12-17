@@ -13,7 +13,7 @@ static int read_sort_choice(void) {
     char line[128];
     char extra[128];
     char* endptr;
-    long choice;
+    int choice;
     size_t len;
 
     while (1) {
@@ -63,8 +63,8 @@ static int read_sort_choice(void) {
 }
 
 int run_app(int argc, char* argv[]) {
-    int keep_going;
-    int sort_choice;
+    short keep_going;
+    short sort_choice;
     struct Queue q;
     FILE* fp;
 
@@ -136,7 +136,7 @@ int run_app(int argc, char* argv[]) {
         return 0;
     }
 
-    if (argc == 3 && strcmp(argv[1], "-file") == 0) {
+    if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         if (!print_last_pair_from_file(argv[2])) {
             return 1;
         }
@@ -144,7 +144,7 @@ int run_app(int argc, char* argv[]) {
         return 0;
     }
 
-    printf("Неверные аргументы. Используйте: %s или %s -file <имя_файла>\n", argv[0], argv[0]);
+    printf("Неверные аргументы. Используйте: %s или %s --file <имя_файла>\n", argv[0], argv[0]);
 
     return 1;
 }

@@ -57,12 +57,10 @@ int queue_dequeue(struct Queue* q, int* out_value) {
 }
 
 void queue_clear(struct Queue* q) {
-    int dummy;
-
     if (q == NULL) {
         return;
     }
 
-    while (queue_dequeue(q, &dummy)) {
+    while (queue_dequeue(q, NULL)) {
     }
 }

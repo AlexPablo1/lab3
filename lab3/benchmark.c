@@ -68,7 +68,7 @@ static int read_size(void) {
 }
 
 static int generate_queue(struct Queue* q, int size) {
-    int i;
+    short i;
     int value;
 
     queue_init(q);
@@ -94,7 +94,7 @@ void compare_sorting_performance(void) {
     double selection_time = 0;
     double quick_time = 0;
     int size;
-    int i;
+    short i;
     srand((unsigned int)time(NULL));
     while (1) {
         size = read_size();
