@@ -1,10 +1,10 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include "queue.h"
+#include <ctype.h>
 #include "io.h"
+#include "queue.h"
 
 static int read_line(char* line, size_t size) {
     size_t len;

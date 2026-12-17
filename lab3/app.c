@@ -1,9 +1,7 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <string.h>
 #include <locale.h>
 #include <errno.h>
-#include <ctype.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include "sort.h"
@@ -71,11 +69,6 @@ int run_app(int argc, char* argv[]) {
     FILE* fp;
 
     setlocale(LC_ALL, "");
-    printf("argc = %d\n", argc);
-
-    for (int i = 0; i < argc; i++) {
-        printf("argv[%d] = [%s]\n", i, argv[i]);
-    }
 
     if (argc == 2 && strcmp(argv[1], "-compare") == 0) {
         compare_sorting_performance();
