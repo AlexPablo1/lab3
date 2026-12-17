@@ -113,6 +113,7 @@ static struct QueueNode* quick_sort_list(struct QueueNode* head, struct QueueNod
         result_head = sorted_less;
         result_tail = less_tail;
         result_tail->next = equal_head;
+        result_tail = equal_tail;
     }
     else {
         result_head = equal_head;
@@ -129,7 +130,7 @@ static struct QueueNode* quick_sort_list(struct QueueNode* head, struct QueueNod
     return result_head;
 }
 
-void sort_queue_hoare(struct Queue* q) {
+void sort_queue_quick(struct Queue* q) {
     if (q == NULL || q->head == NULL) {
         return;
     }

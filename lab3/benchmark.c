@@ -126,7 +126,7 @@ void compare_sorting_performance(void) {
             selection_time += (double)(end - start) / CLOCKS_PER_SEC;
 
             start = clock();
-            sort_queue_hoare(&quick_queue);
+            sort_queue_quick(&quick_queue);
             end = clock();
 
             quick_time += (double)(end - start) / CLOCKS_PER_SEC;

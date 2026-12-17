@@ -70,7 +70,7 @@ int run_app(int argc, char* argv[]) {
 
     setlocale(LC_ALL, "");
 
-    if (argc == 2 && strcmp(argv[1], "-compare") == 0) {
+    if (argc == 2 && strcmp(argv[1], "--compare") == 0) {
         compare_sorting_performance();
         return 0;
     }
@@ -112,7 +112,7 @@ int run_app(int argc, char* argv[]) {
                 sort_queue_selection(&q);
                 break;
             case 2:
-                sort_queue_hoare(&q);
+                sort_queue_quick(&q);
                 break;
             }
 
