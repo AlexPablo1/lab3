@@ -18,7 +18,7 @@ static int copy_queue(struct Queue* source, struct Queue* destination) {
         return 0;
     }
 
-    queue_init(destination);
+    queue_clear(destination);
     current = source->head;
 
     while (current != NULL) {
@@ -71,7 +71,7 @@ static int generate_queue(struct Queue* q, int size) {
     short i;
     int value;
 
-    queue_init(q);
+    queue_clear(q);
 
     for (i = 0; i < size; i++) {
         value = rand() % (MAX_VALUE - MIN_VALUE + 1) + MIN_VALUE;
@@ -86,15 +86,15 @@ static int generate_queue(struct Queue* q, int size) {
 }
 
 void compare_sorting_performance(void) {
-    struct Queue original;
-    struct Queue selection_queue;
-    struct Queue quick_queue;
+    struct Queue original = { NULL,NULL };
+    struct Queue selection_queue = { NULL, NULL };
+    struct Queue quick_queue = { NULL, NULL };
     clock_t start;
     clock_t end;
     double selection_time = 0;
     double quick_time = 0;
     int size;
-    short i;
+    int i;
     srand((unsigned int)time(NULL));
     while (1) {
         size = read_size();

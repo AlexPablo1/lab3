@@ -65,7 +65,7 @@ static int read_sort_choice(void) {
 int run_app(int argc, char* argv[]) {
     short keep_going;
     short sort_choice;
-    struct Queue q;
+    struct Queue q = { NULL, NULL };
     FILE* fp;
 
     setlocale(LC_ALL, "");
@@ -78,7 +78,7 @@ int run_app(int argc, char* argv[]) {
         keep_going = 1;
 
         while (keep_going) {
-            queue_init(&q);
+            queue_clear(&q);
 
             if (!read_series_into_queue(&q)) {
                 queue_clear(&q);
