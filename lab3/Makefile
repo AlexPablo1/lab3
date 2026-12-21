@@ -21,7 +21,7 @@ sort.obj: sort.c queue.h sort.h
 io.obj: io.c queue.h io.h
 	cl $(CFLAGS) /c io.c /Foio.obj
 
-benchmark.obj: benchmark.c benchmark.h queue.h sort.h
+benchmark.obj: benchmark.c benchmark.h queue.h sort.h io.h
 	cl $(CFLAGS) /c benchmark.c /Fobenchmark.obj
 	
 clean:

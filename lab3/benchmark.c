@@ -1,9 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <errno.h>
-#include <limits.h>
 #include "benchmark.h"
+#include "io.h"
 #include "queue.h"
 #include "sort.h"
 
@@ -34,41 +33,28 @@ static int copy_queue(struct Queue* source, struct Queue* destination) {
 }
 
 static int read_size(void) {
-    char line[128];
-    char* endptr;
-    long size;
+    int size;
+    int status;
 
     while (1) {
         printf("\nВведите размер последовательности (0 - выход): ");
 
-        if (fgets(line, sizeof(line), stdin) == NULL) {
+        status = read_integer_line(&size);
+
+        if (status == -1) {
             return 0;
         }
 
-        errno = 0;
-        size = strtol(line, &endptr, 10);
-
-        if (line == endptr || errno == ERANGE) {
-            printf("Некорректный ввод.\n");
-            continue;
+        if (status == 1 && size >= 0) {
+            return size;
         }
 
-        while (*endptr == ' ' || *endptr == '\t' ||
-            *endptr == '\n' || *endptr == '\r') {
-            endptr++;
-        }
-
-        if (*endptr != '\0' || size < 0 || size > INT_MAX) {
-            printf("Введите неотрицательное целое число.\n");
-            continue;
-        }
-
-        return (int)size;
+        printf("Введите неотрицательное целое число.\n");
     }
 }
 
 static int generate_queue(struct Queue* q, int size) {
-    short i;
+    int i;
     int value;
 
     queue_clear(q);
@@ -86,7 +72,7 @@ static int generate_queue(struct Queue* q, int size) {
 }
 
 void compare_sorting_performance(void) {
-    struct Queue original = { NULL,NULL };
+    struct Queue original = { NULL, NULL };
     struct Queue selection_queue = { NULL, NULL };
     struct Queue quick_queue = { NULL, NULL };
     clock_t start;
@@ -95,7 +81,9 @@ void compare_sorting_performance(void) {
     double quick_time = 0;
     int size;
     int i;
+
     srand((unsigned int)time(NULL));
+
     while (1) {
         size = read_size();
 

@@ -1,20 +1,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <locale.h>
-#include <errno.h>
 #include <stdlib.h>
-#include <ctype.h>
 #include "sort.h"
 #include "io.h"
 #include "app.h"
 #include "queue.h"
 #include "benchmark.h"
+
 static int read_sort_choice(void) {
-    char line[128];
-    char extra[128];
-    char* endptr;
     int choice;
-    size_t len;
+    int status;
 
     while (1) {
         printf("\nВыберите сортировку:\n");
@@ -22,40 +18,14 @@ static int read_sort_choice(void) {
         printf("2. Быстрая сортировка\n");
         printf("Ваш выбор: ");
 
-        if (fgets(line, sizeof(line), stdin) == NULL) {
+        status = read_integer_line(&choice);
+
+        if (status == -1) {
             return 0;
         }
 
-        len = strlen(line);
-
-        if (len > 0 && line[len - 1] == '\n') {
-            line[len - 1] = '\0';
-        }
-        else if (!feof(stdin)) {
-            while (fgets(extra, sizeof(extra), stdin) != NULL) {
-                if (strchr(extra, '\n') != NULL) {
-                    break;
-                }
-            }
-
-            printf("Ошибка: слишком длинный ввод.\n");
-            continue;
-        }
-
-        errno = 0;
-        choice = strtol(line, &endptr, 10);
-
-        if (line == endptr || errno == ERANGE) {
-            printf("Ошибка: введите 1 или 2.\n");
-            continue;
-        }
-
-        while (isspace((unsigned char)*endptr)) {
-            endptr++;
-        }
-
-        if (*endptr == '\0' && (choice == 1 || choice == 2)) {
-            return (int)choice;
+        if (status == 1 && (choice == 1 || choice == 2)) {
+            return choice;
         }
 
         printf("Ошибка: введите только 1 или 2.\n");
@@ -74,6 +44,7 @@ int run_app(int argc, char* argv[]) {
         compare_sorting_performance();
         return 0;
     }
+
     if (argc == 1) {
         keep_going = 1;
 
