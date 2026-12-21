@@ -29,13 +29,18 @@ static int scan_int(FILE* fp, int* ch, int* value) {
     }
 
     while (*ch >= '0' && *ch <= '9') {
+        int digit = *ch - '0';
         digits++;
+
         if (!overflow) {
-            acc = acc * 10 + (*ch - '0');
-            if (acc > limit) {
+            if (acc > (limit - digit) / 10) {
                 overflow = 1;
             }
+            else {
+                acc = acc * 10 + digit;
+            }
         }
+
         *ch = fgetc(fp);
     }
 
