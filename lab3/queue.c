@@ -1,22 +1,16 @@
 #include <stdlib.h>
 #include "queue.h"
 
-void queue_init(struct Queue* q) {
-    if (q == NULL) {
-        return;
-    }
-    q->head = NULL;
-    q->tail = NULL;
-}
-
-int queue_enqueue(struct Queue* q, int value) {
-    struct QueueNode* node;
+int queue_push(Queue* q, int value)
+{
+    QueueNode* node;
 
     if (q == NULL) {
         return 0;
     }
 
-    node = (struct QueueNode*)malloc(sizeof(struct QueueNode));
+    node = malloc(sizeof(QueueNode));
+
     if (node == NULL) {
         return 0;
     }
@@ -36,31 +30,61 @@ int queue_enqueue(struct Queue* q, int value) {
     return 1;
 }
 
-int queue_dequeue(struct Queue* q, int* out_value) {
-    struct QueueNode* temp;
+int queue_pop(Queue* q, int* value)
+{
+    QueueNode* node;
 
     if (q == NULL || q->head == NULL) {
         return 0;
     }
 
-    temp = q->head;
-    if (out_value != NULL) {
-        *out_value = temp->data;
+    node = q->head;
+
+    if (value != NULL) {
+        *value = node->data;
     }
-    q->head = temp->next;
+
+    q->head = node->next;
+
     if (q->head == NULL) {
         q->tail = NULL;
     }
 
-    free(temp);
+    free(node);
+
     return 1;
 }
 
-void queue_clear(struct Queue* q) {
-    if (q == NULL) {
-        return;
+int queue_copy(Queue* dst, Queue* src)
+{
+    Queue temp = { NULL, NULL };
+    QueueNode* current;
+
+    if (dst == NULL || src == NULL) {
+        return 0;
     }
 
-    while (queue_dequeue(q, NULL)) {
+    if (dst == src) {
+        return 1;
     }
+
+    current = src->head;
+
+    while (current != NULL) {
+        if (!queue_push(&temp, current->data)) {
+            while (queue_pop(&temp, NULL)) {
+            }
+            return 0;
+        }
+
+        current = current->next;
+    }
+
+    while (queue_pop(dst, NULL)) {
+    }
+
+    dst->head = temp.head;
+    dst->tail = temp.tail;
+
+    return 1;
 }

@@ -7,13 +7,15 @@
 #include "io.h"
 #include "queue.h"
 
-static void skip_rest_of_line(FILE* fp, int ch) {
-    while (ch != EOF && ch != '\n') {
+void skip_rest_of_line(FILE* fp, int ch)
+{
+    while (!feof(fp) && ch != '\n') {
         ch = fgetc(fp);
     }
 }
 
-static int scan_int(FILE* fp, int* ch, int* value) {
+int scan_int(FILE* fp, int* ch, int* value)
+{
     long long acc = 0;
     long long limit = INT_MAX;
     int negative = 0;
@@ -22,13 +24,15 @@ static int scan_int(FILE* fp, int* ch, int* value) {
 
     if (*ch == '-' || *ch == '+') {
         negative = (*ch == '-');
+
         if (negative) {
             limit = -(long long)INT_MIN;
         }
+
         *ch = fgetc(fp);
     }
 
-    while (*ch >= '0' && *ch <= '9') {
+    while (!feof(fp) && *ch >= '0' && *ch <= '9') {
         int digit = *ch - '0';
         digits++;
 
@@ -49,65 +53,34 @@ static int scan_int(FILE* fp, int* ch, int* value) {
     }
 
     *value = (int)(negative ? -acc : acc);
+
     return 1;
 }
 
-static int read_series_line(FILE* fp, struct Queue* q) {
-    int ch;
-    int value = 0;
-    int count = 0;
-
-    ch = fgetc(fp);
-    if (ch == EOF) {
-        return -2;
-    }
-
-    while (1) {
-        while (ch != EOF && ch != '\n' && isspace((unsigned char)ch)) {
-            ch = fgetc(fp);
-        }
-
-        if (ch == EOF || ch == '\n') {
-            break;
-        }
-
-        if (!scan_int(fp, &ch, &value) ||
-            !(ch == EOF || isspace((unsigned char)ch))) {
-            skip_rest_of_line(fp, ch);
-            return 0;
-        }
-
-        if (!queue_enqueue(q, value)) {
-            return -1;
-        }
-
-        count++;
-    }
-
-    return count > 0;
-}
-
-int read_integer_line(int* value) {
-    int ch;
-    int ok;
+int read_integer_line(int* value)
+{
+    int ch = 0;
+    int ok = 0;
 
     ch = fgetc(stdin);
-    if (ch == EOF) {
+
+    if (feof(stdin)) {
         return -1;
     }
 
-    while (ch != EOF && ch != '\n' && isspace((unsigned char)ch)) {
+    while (!feof(stdin) && ch != '\n' && isspace((unsigned char)ch)) {
         ch = fgetc(stdin);
     }
 
     ok = scan_int(stdin, &ch, value) &&
-        (ch == EOF || isspace((unsigned char)ch));
+        (feof(stdin) || isspace((unsigned char)ch));
 
     if (ok) {
-        while (ch != EOF && ch != '\n') {
+        while (!feof(stdin) && ch != '\n') {
             if (!isspace((unsigned char)ch)) {
                 ok = 0;
             }
+
             ch = fgetc(stdin);
         }
     }
@@ -118,8 +91,152 @@ int read_integer_line(int* value) {
     return ok;
 }
 
-int read_series_into_queue(struct Queue* q) {
-    int result;
+int read_series_line(FILE* fp, struct Queue* q)
+{
+    int ch = 0;
+    int value = 0;
+    int count = 0;
+
+    ch = fgetc(fp);
+
+    if (feof(fp)) {
+        return -2;
+    }
+
+    while (!feof(fp) && ch != '\n') {
+        while (!feof(fp) && ch != '\n' && isspace((unsigned char)ch)) {
+            ch = fgetc(fp);
+        }
+
+        if (!feof(fp) && ch != '\n') {
+            if (!scan_int(fp, &ch, &value) ||
+                (!feof(fp) && !isspace((unsigned char)ch))) {
+                skip_rest_of_line(fp, ch);
+                return 0;
+            }
+
+            if (!queue_push(q, value)) {
+                return -1;
+            }
+
+            count++;
+        }
+    }
+
+    return count > 0;
+}
+
+void print_line_from(FILE* fp, long pos, int skip)
+{
+    int ch = 0;
+
+    fseek(fp, pos, SEEK_SET);
+
+    while (skip > 0 && !feof(fp)) {
+        fgetc(fp);
+        skip--;
+    }
+
+    ch = fgetc(fp);
+
+    while (!feof(fp) && ch != '\n') {
+        putchar(ch);
+        ch = fgetc(fp);
+    }
+
+    putchar('\n');
+}
+
+int match_tail(FILE* fp, int* ch, char* text)
+{
+    int i = 0;
+
+    while (text[i] != '\0') {
+        *ch = fgetc(fp);
+
+        if (feof(fp) || *ch != (unsigned char)text[i]) {
+            return 0;
+        }
+
+        i++;
+    }
+
+    return 1;
+}
+
+int print_last_pair_from_file(char* filename)
+{
+    FILE* fp;
+    long line_start = 0;
+    long orig_pos = -1;
+    long sorted_pos = -1;
+    int ch = 0;
+    int kind = 0;
+
+    if (filename == NULL) {
+        return 0;
+    }
+
+    fp = fopen(filename, "r");
+
+    if (fp == NULL) {
+        printf("Не удалось открыть файл %s.\n", filename);
+        return 0;
+    }
+
+    line_start = ftell(fp);
+    ch = fgetc(fp);
+
+    while (!feof(fp)) {
+        kind = 0;
+
+        if (ch == 'S') {
+            ch = fgetc(fp);
+
+            if (!feof(fp) && ch == 'R' && match_tail(fp, &ch, "C:")) {
+                kind = 1;
+            }
+            else if (!feof(fp) && ch == 'O' && match_tail(fp, &ch, "RTED:")) {
+                kind = 2;
+            }
+        }
+
+        if (kind == 1) {
+            orig_pos = line_start;
+            sorted_pos = -1;
+        }
+        else if (kind == 2 && orig_pos >= 0) {
+            sorted_pos = line_start;
+        }
+
+        skip_rest_of_line(fp, ch);
+
+        line_start = ftell(fp);
+        ch = fgetc(fp);
+    }
+
+    if (orig_pos < 0) {
+        fclose(fp);
+        printf("В файле нет записей рядов.\n");
+        return 1;
+    }
+
+    printf("Исходный:");
+    print_line_from(fp, orig_pos, 4);
+
+    if (sorted_pos >= 0) {
+        printf("Отсортированный:");
+        print_line_from(fp, sorted_pos, 7);
+    }
+
+    fclose(fp);
+
+    return 1;
+}
+
+int read_series_into_queue(struct Queue* q)
+{
+    int result = 0;
 
     if (q == NULL) {
         return 0;
@@ -134,7 +251,8 @@ int read_series_into_queue(struct Queue* q) {
             return 1;
         }
 
-        queue_clear(q);
+        while (queue_pop(q, NULL)) {
+        }
 
         if (result == -2) {
             printf("Ошибка чтения ввода.\n");
@@ -150,34 +268,45 @@ int read_series_into_queue(struct Queue* q) {
     }
 }
 
-int append_queue_line(FILE* fp, struct Queue* q, char* tag) {
-    struct QueueNode* current;
-    short first = 1;
+int append_queue_line(FILE* fp, struct Queue* q, char* tag)
+{
+    struct Queue temp = { NULL, NULL };
+    int value = 0;
+    int first = 1;
+    int result = 1;
 
     if (fp == NULL || q == NULL || tag == NULL) {
         return 0;
     }
 
-    fprintf(fp, "%s ", tag);
-    current = q->head;
+    if (!queue_copy(&temp, q)) {
+        return 0;
+    }
 
-    while (current != NULL) {
+    fprintf(fp, "%s ", tag);
+
+    while (queue_pop(&temp, &value)) {
         if (!first) {
             fprintf(fp, " ");
         }
 
-        fprintf(fp, "%d", current->data);
+        fprintf(fp, "%d", value);
         first = 0;
-        current = current->next;
     }
 
     fprintf(fp, "\n");
-    return !ferror(fp);
+
+    if (ferror(fp)) {
+        result = 0;
+    }
+
+    return result;
 }
 
-int ask_repeat_until_zero(void) {
+int ask_repeat_until_zero(void)
+{
     int choice = 0;
-    int status;
+    int status = 0;
 
     while (1) {
         printf("Записать ещё один ряд? (1 - да, 0 - выход): ");
@@ -202,99 +331,4 @@ int ask_repeat_until_zero(void) {
     }
 }
 
-static int match_tail(FILE* fp, int* ch, const char* text) {
-    while (*text != '\0') {
-        *ch = fgetc(fp);
-        if (*ch != (unsigned char)*text) {
-            return 0;
-        }
-        text++;
-    }
-    return 1;
-}
 
-static void print_line_from(FILE* fp, long pos, int skip) {
-    int ch;
-
-    fseek(fp, pos, SEEK_SET);
-
-    while (skip > 0) {
-        fgetc(fp);
-        skip--;
-    }
-
-    while ((ch = fgetc(fp)) != EOF && ch != '\n') {
-        putchar(ch);
-    }
-
-    putchar('\n');
-}
-
-int print_last_pair_from_file(char* filename) {
-    FILE* fp;
-    long line_start;
-    long orig_pos = -1;
-    long sorted_pos = -1;
-    int ch;
-    int kind;
-
-    if (filename == NULL) {
-        return 0;
-    }
-
-    fp = fopen(filename, "r");
-
-    if (fp == NULL) {
-        printf("Не удалось открыть файл %s.\n", filename);
-        return 0;
-    }
-
-    while (1) {
-        line_start = ftell(fp);
-        ch = fgetc(fp);
-
-        if (ch == EOF) {
-            break;
-        }
-
-        kind = 0;
-
-        if (ch == 'S') {
-            ch = fgetc(fp);
-
-            if (ch == 'R' && match_tail(fp, &ch, "C:")) {
-                kind = 1;
-            }
-            else if (ch == 'O' && match_tail(fp, &ch, "RTED:")) {
-                kind = 2;
-            }
-        }
-
-        if (kind == 1) {
-            orig_pos = line_start;
-            sorted_pos = -1;
-        }
-        else if (kind == 2 && orig_pos >= 0) {
-            sorted_pos = line_start;
-        }
-
-        skip_rest_of_line(fp, ch);
-    }
-
-    if (orig_pos < 0) {
-        fclose(fp);
-        printf("В файле нет записей рядов.\n");
-        return 1;
-    }
-
-    printf("Исходный:");
-    print_line_from(fp, orig_pos, 4);
-
-    if (sorted_pos >= 0) {
-        printf("Отсортированный:");
-        print_line_from(fp, sorted_pos, 7);
-    }
-
-    fclose(fp);
-    return 1;
-}

@@ -1,159 +1,209 @@
-#include <stddef.h>
-#include "queue.h"
 #include "sort.h"
+#include "queue.h"
+#include <stddef.h>
 
-static int queue_length(struct Queue* q) {
-    int count = 0;
-    struct QueueNode* cur;
+int sort_queue_selection(Queue* q)
+{
+    Queue tmp = { NULL, NULL };
+    int n = 0;
+    int i = 0;
+    int val = 0;
+    int min_val = 0;
+    int found = 0;
+    int removed = 0;
 
     if (q == NULL) {
         return 0;
     }
 
-    cur = q->head;
-    while (cur != NULL) {
-        count++;
-        cur = cur->next;
-    }
-    return count;
-}
-
-void sort_queue_selection(struct Queue* q) {
-    struct Queue sorted = { NULL, NULL };
-    int n;
-    int i;
-    int val;
-    int min_val;
-    int has_min;
-    int removed;
-
-    if (q == NULL || q->head == NULL || q->head->next == NULL) {
-        return;
+    while (queue_pop(q, &val)) {
+        if (!queue_push(&tmp, val)) {
+            return 0;
+        }
+        n++;
     }
 
-    n = queue_length(q);
+    while (queue_pop(&tmp, &val)) {
+        if (!queue_push(q, val)) {
+            return 0;
+        }
+    }
 
     while (n > 0) {
-        has_min = 0;
-        min_val = 0;
+        found = 0;
 
         for (i = 0; i < n; i++) {
-            if (!queue_dequeue(q, &val)) {
-                queue_clear(&sorted);
-                queue_clear(q);
-                return;
+            if (!queue_pop(q, &val)) {
+                return 0;
             }
-            if (!has_min || val < min_val) {
+
+            if (!found || val < min_val) {
                 min_val = val;
-                has_min = 1;
+                found = 1;
             }
-            if (!queue_enqueue(q, val)) {
-                queue_clear(&sorted);
-                queue_clear(q);
-                return;
+
+            if (!queue_push(q, val)) {
+                return 0;
             }
         }
 
         removed = 0;
+
         for (i = 0; i < n; i++) {
-            if (!queue_dequeue(q, &val)) {
-                queue_clear(&sorted);
-                queue_clear(q);
-                return;
+            if (!queue_pop(q, &val)) {
+                return 0;
             }
+
             if (!removed && val == min_val) {
+                if (!queue_push(&tmp, val)) {
+                    return 0;
+                }
                 removed = 1;
             }
             else {
-                if (!queue_enqueue(q, val)) {
-                    queue_clear(&sorted);
-                    queue_clear(q);
-                    return;
+                if (!queue_push(q, val)) {
+                    return 0;
                 }
             }
         }
 
-        if (!queue_enqueue(&sorted, min_val)) {
-            queue_clear(&sorted);
-            queue_clear(q);
-            return;
+        if (!removed) {
+            return 0;
         }
+
         n--;
     }
 
-    while (queue_dequeue(&sorted, &val)) {
-        if (!queue_enqueue(q, val)) {
-            queue_clear(&sorted);
-            queue_clear(q);
-            return;
-        }
-    }
-}
-
-
-
-static int queue_drain_into(struct Queue* dst, struct Queue* src) {
-    int val;
-
-    while (queue_dequeue(src, &val)) {
-        if (!queue_enqueue(dst, val)) {
-            queue_clear(src);
+    while (queue_pop(&tmp, &val)) {
+        if (!queue_push(q, val)) {
             return 0;
         }
     }
+
     return 1;
 }
 
-void sort_queue_quick(struct Queue* q) {
-    struct Queue less = { NULL, NULL };
-    struct Queue greater = { NULL, NULL };
-    int pivot;
-    int val;
-
-    if (q == NULL || q->head == NULL || q->head->next == NULL) {
-        return;
+int median_of_three(int a, int b, int c)
+{
+    if ((a >= b && a <= c) || (a <= b && a >= c)) {
+        return a;
     }
 
-    if (!queue_dequeue(q, &pivot)) {
-        return;
+    if ((b >= a && b <= c) || (b <= a && b >= c)) {
+        return b;
     }
 
-    while (queue_dequeue(q, &val)) {
+    return c;
+}
+
+int quick_sort(Queue* q, int n)
+{
+    Queue greater = { NULL, NULL };
+    int first = 0;
+    int middle = 0;
+    int last = 0;
+    int pivot = 0;
+    int val = 0;
+    int i = 0;
+    int less_count = 0;
+    int greater_count = 0;
+    int eq_count = 0;
+
+    if (n <= 1) {
+        return 1;
+    }
+
+    for (i = 0; i < n; i++) {
+        if (!queue_pop(q, &val)) {
+            return 0;
+        }
+
+        if (i == 0) {
+            first = val;
+        }
+
+        if (i == n / 2) {
+            middle = val;
+        }
+
+        if (i == n - 1) {
+            last = val;
+        }
+
+        if (!queue_push(q, val)) {
+            return 0;
+        }
+    }
+
+    pivot = median_of_three(first, middle, last);
+
+    for (i = 0; i < n; i++) {
+        if (!queue_pop(q, &val)) {
+            return 0;
+        }
+
         if (val < pivot) {
-            if (!queue_enqueue(&less, val)) {
-                queue_clear(&less);
-                queue_clear(&greater);
-                queue_clear(q);
-                return;
+            if (!queue_push(q, val)) {
+                return 0;
             }
+            less_count++;
+        }
+        else if (val > pivot) {
+            if (!queue_push(&greater, val)) {
+                return 0;
+            }
+            greater_count++;
         }
         else {
-            if (!queue_enqueue(&greater, val)) {
-                queue_clear(&less);
-                queue_clear(&greater);
-                queue_clear(q);
-                return;
-            }
+            eq_count++;
         }
     }
 
-    sort_queue_quick(&less);
-    sort_queue_quick(&greater);
-
-    if (!queue_drain_into(q, &less)) {
-        queue_clear(&greater);
-        queue_clear(q);
-        return;
+    if (!quick_sort(q, less_count)) {
+        return 0;
     }
 
-    if (!queue_enqueue(q, pivot)) {
-        queue_clear(&greater);
-        queue_clear(q);
-        return;
+    if (!quick_sort(&greater, greater_count)) {
+        return 0;
     }
 
-    if (!queue_drain_into(q, &greater)) {
-        queue_clear(q);
-        return;
+    for (i = 0; i < eq_count; i++) {
+        if (!queue_push(q, pivot)) {
+            return 0;
+        }
     }
+
+    while (queue_pop(&greater, &val)) {
+        if (!queue_push(q, val)) {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+int sort_queue_quick(Queue* q)
+{
+    Queue tmp = { NULL, NULL };
+    int n = 0;
+    int val = 0;
+
+    if (q == NULL) {
+        return 0;
+    }
+
+    while (queue_pop(q, &val)) {
+        if (!queue_push(&tmp, val)) {
+            return 0;
+        }
+        n++;
+    }
+
+    while (queue_pop(&tmp, &val)) {
+        if (!queue_push(q, val)) {
+            return 0;
+        }
+    }
+
+    return quick_sort(q, n);
 }

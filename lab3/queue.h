@@ -1,15 +1,13 @@
-#pragma once
-struct QueueNode {
+typedef struct QueueNode {
     int data;
     struct QueueNode* next;
-};
+} QueueNode;
 
-struct Queue {
-    struct QueueNode* head;
-    struct QueueNode* tail;
-};
+typedef struct Queue {
+    QueueNode* head;
+    QueueNode* tail;
+} Queue;
 
-
-int queue_enqueue(struct Queue* q, int value);
-int queue_dequeue(struct Queue* q, int* out_value);
-void queue_clear(struct Queue* q);
+int queue_push(Queue* q, int value);
+int queue_pop(Queue* q, int* value);
+int queue_copy(Queue* dst, Queue* src);
