@@ -1,6 +1,15 @@
-#include "sort.h"
-#include "queue.h"
 #include <stddef.h>
+#include "queue.h"
+#include "sort.h"
+
+void clear_temp_queue(Queue* q)
+{
+    while (queue_pop(q, NULL)) {
+    }
+}
+
+
+
 
 int sort_queue_selection(Queue* q)
 {
@@ -9,77 +18,47 @@ int sort_queue_selection(Queue* q)
     int i = 0;
     int val = 0;
     int min_val = 0;
-    int found = 0;
-    int removed = 0;
-
     if (q == NULL) {
         return 0;
     }
-
     while (queue_pop(q, &val)) {
         if (!queue_push(&tmp, val)) {
+            clear_temp_queue(&tmp);
             return 0;
         }
         n++;
     }
-
-    while (queue_pop(&tmp, &val)) {
-        if (!queue_push(q, val)) {
+    while (n > 0) {
+        if (!queue_pop(&tmp, &min_val)) {
+            clear_temp_queue(&tmp);
             return 0;
         }
-    }
-
-    while (n > 0) {
-        found = 0;
-
-        for (i = 0; i < n; i++) {
-            if (!queue_pop(q, &val)) {
+        for (i = 1; i < n; i++) {
+            if (!queue_pop(&tmp, &val)) {
+                clear_temp_queue(&tmp);
                 return 0;
             }
-
-            if (!found || val < min_val) {
-                min_val = val;
-                found = 1;
-            }
-
-            if (!queue_push(q, val)) {
-                return 0;
-            }
-        }
-
-        removed = 0;
-
-        for (i = 0; i < n; i++) {
-            if (!queue_pop(q, &val)) {
-                return 0;
-            }
-
-            if (!removed && val == min_val) {
-                if (!queue_push(&tmp, val)) {
+            if (val < min_val) {
+                if (!queue_push(&tmp, min_val)) {
+                    clear_temp_queue(&tmp);
                     return 0;
                 }
-                removed = 1;
+                min_val = val;
             }
             else {
-                if (!queue_push(q, val)) {
+                if (!queue_push(&tmp, val)) {
+                    clear_temp_queue(&tmp);
                     return 0;
                 }
             }
         }
 
-        if (!removed) {
+        if (!queue_push(q, min_val)) {
+            clear_temp_queue(&tmp);
             return 0;
         }
-
         n--;
     }
-
-    while (queue_pop(&tmp, &val)) {
-        if (!queue_push(q, val)) {
-            return 0;
-        }
-    }
-
     return 1;
 }
 
@@ -88,11 +67,9 @@ int median_of_three(int a, int b, int c)
     if ((a >= b && a <= c) || (a <= b && a >= c)) {
         return a;
     }
-
     if ((b >= a && b <= c) || (b <= a && b >= c)) {
         return b;
     }
-
     return c;
 }
 
@@ -112,7 +89,6 @@ int quick_sort(Queue* q, int n)
     if (n <= 1) {
         return 1;
     }
-
     for (i = 0; i < n; i++) {
         if (!queue_pop(q, &val)) {
             return 0;
@@ -139,17 +115,20 @@ int quick_sort(Queue* q, int n)
 
     for (i = 0; i < n; i++) {
         if (!queue_pop(q, &val)) {
+            clear_temp_queue(&greater);
             return 0;
         }
 
         if (val < pivot) {
             if (!queue_push(q, val)) {
+                clear_temp_queue(&greater);
                 return 0;
             }
             less_count++;
         }
         else if (val > pivot) {
             if (!queue_push(&greater, val)) {
+                clear_temp_queue(&greater);
                 return 0;
             }
             greater_count++;
@@ -160,21 +139,25 @@ int quick_sort(Queue* q, int n)
     }
 
     if (!quick_sort(q, less_count)) {
+        clear_temp_queue(&greater);
         return 0;
     }
 
     if (!quick_sort(&greater, greater_count)) {
+        clear_temp_queue(&greater);
         return 0;
     }
 
     for (i = 0; i < eq_count; i++) {
         if (!queue_push(q, pivot)) {
+            clear_temp_queue(&greater);
             return 0;
         }
     }
 
     while (queue_pop(&greater, &val)) {
         if (!queue_push(q, val)) {
+            clear_temp_queue(&greater);
             return 0;
         }
     }
@@ -194,6 +177,7 @@ int sort_queue_quick(Queue* q)
 
     while (queue_pop(q, &val)) {
         if (!queue_push(&tmp, val)) {
+            clear_temp_queue(&tmp);
             return 0;
         }
         n++;
@@ -201,6 +185,7 @@ int sort_queue_quick(Queue* q)
 
     while (queue_pop(&tmp, &val)) {
         if (!queue_push(q, val)) {
+            clear_temp_queue(&tmp);
             return 0;
         }
     }
